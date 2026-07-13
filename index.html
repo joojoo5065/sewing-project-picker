@@ -1,0 +1,506 @@
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>오늘 뭐 만들까 · 미싱 작품 추천</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;1,500&family=Noto+Serif+KR:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f5f1ea; --card:#fffdf9; --card-2:#faf6ee;
+    --ink:#2e2a25; --ink-soft:#6b6258; --ink-faint:#a49a8c;
+    --line:#e7ddce; --line-strong:#2e2a25;
+    --accent:#b06a4f; --accent-soft:#f3e7de; --accent-ink:#8f4f37;
+    --radius:14px; --shadow:0 1px 2px rgba(94,74,54,.05), 0 10px 30px rgba(94,74,54,.08);
+    --serif:"Lora","Noto Serif KR",serif;
+    --sans:"Inter","Noto Sans KR",sans-serif;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  body{font-family:var(--sans); background:var(--bg); color:var(--ink); line-height:1.65; -webkit-font-smoothing:antialiased; padding:0 20px 80px}
+  .wrap{max-width:1040px; margin:0 auto}
+
+  header{padding:66px 0 42px; text-align:center; border-bottom:1px solid var(--line)}
+  .eyebrow{font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:var(--accent); font-weight:600; margin-bottom:18px}
+  h1{font-family:var(--serif); font-size:40px; font-weight:600; letter-spacing:-.01em; line-height:1.2}
+  h1 em{font-style:italic; color:var(--accent)}
+  header p{margin-top:18px; color:var(--ink-soft); font-size:15px; max-width:540px; margin-left:auto; margin-right:auto}
+
+  .step-label{text-align:center; margin:46px 0 18px; font-size:12px; letter-spacing:.14em; color:var(--ink-faint); font-weight:600; text-transform:uppercase}
+  .tablist{display:flex; gap:12px; justify-content:center; flex-wrap:wrap}
+  .tab{appearance:none; background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:18px 24px; cursor:pointer; font-family:inherit; text-align:left; min-width:214px; transition:all .18s ease}
+  .tab:hover{border-color:var(--accent); transform:translateY(-2px)}
+  .tab[aria-selected="true"]{border-color:var(--accent); background:var(--accent-soft); box-shadow:var(--shadow)}
+  .tab .lv{display:flex; align-items:center; gap:9px; font-family:var(--serif); font-size:17px; font-weight:600}
+  .tab .dots{letter-spacing:2px; font-size:12px; color:var(--accent)}
+  .tab .desc{font-size:12.5px; color:var(--ink-faint); margin-top:6px; font-family:var(--sans)}
+
+  .panel{margin-top:40px}
+  .panel[hidden]{display:none}
+  .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:20px}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; cursor:pointer; transition:all .18s ease; display:flex; flex-direction:column}
+  .card:hover{transform:translateY(-3px); box-shadow:var(--shadow); border-color:var(--accent)}
+  .card .thumb{background:var(--card-2); border-bottom:1px solid var(--line); aspect-ratio:4/3; display:flex; align-items:center; justify-content:center; padding:12px}
+  .card .thumb svg{width:100%; height:100%}
+  .card .body{padding:16px 18px 18px}
+  .card h3{font-family:var(--serif); font-size:17px; font-weight:600; letter-spacing:-.01em}
+  .card .meta{display:flex; gap:12px; margin-top:8px; font-size:12px; color:var(--ink-faint); flex-wrap:wrap; align-items:center}
+  .card .meta .dots{color:var(--accent); letter-spacing:1px}
+  .sa{display:inline-flex; align-items:center; gap:4px; font-size:11px; border-radius:20px; padding:3px 10px; margin-top:12px; font-weight:500}
+  .sa.in{background:var(--accent-soft); color:var(--accent-ink)}
+  .sa.out{border:1px solid var(--line); color:var(--ink-soft)}
+  .tagrow{margin-top:10px; display:flex; gap:6px; flex-wrap:wrap}
+  .tag{font-size:11px; color:var(--ink-soft); border:1px solid var(--line); border-radius:20px; padding:2px 9px}
+
+  .overlay{position:fixed; inset:0; background:rgba(46,42,37,.44); backdrop-filter:blur(2px); display:none; align-items:flex-start; justify-content:center; padding:40px 20px; z-index:50; overflow-y:auto}
+  .overlay.open{display:flex}
+  .modal{background:var(--card); border-radius:18px; max-width:860px; width:100%; box-shadow:0 26px 64px rgba(46,42,37,.24); animation:pop .2s ease}
+  @keyframes pop{from{opacity:0; transform:translateY(10px)}to{opacity:1; transform:none}}
+  .modal-head{display:flex; justify-content:space-between; align-items:flex-start; padding:30px 32px 0}
+  .modal-head h2{font-family:var(--serif); font-size:26px; font-weight:600; letter-spacing:-.01em}
+  .modal-head .sub{color:var(--ink-faint); font-size:13px; margin-top:6px}
+  .close{appearance:none; border:1px solid var(--line); background:#fff; width:38px; height:38px; border-radius:50%; cursor:pointer; font-size:19px; color:var(--ink-soft); flex-shrink:0; transition:all .15s}
+  .close:hover{border-color:var(--accent); color:var(--accent)}
+  .modal-body{padding:22px 32px 36px}
+  .draw{background:#fff; border:1px solid var(--line); border-radius:12px; padding:20px}
+  .draw svg{width:100%; height:auto; max-height:400px; display:block; margin:0 auto}
+  .sa-strip{display:flex; align-items:center; gap:10px; margin-top:12px; padding:11px 15px; background:var(--accent-soft); border-radius:10px; font-size:13px; color:var(--accent-ink)}
+  .sa-strip b{font-weight:600}
+  .legend{display:flex; gap:16px; justify-content:center; flex-wrap:wrap; margin-top:14px; font-size:11.5px; color:var(--ink-faint)}
+  .legend span{display:inline-flex; align-items:center; gap:6px}
+  .legend .ln{width:22px; height:0; border-top:2px solid var(--ink)}
+  .legend .ln.dash{border-top:1.5px dashed var(--ink)}
+  .legend .sw{width:14px; height:0; border-top:2px solid var(--accent)}
+
+  .cols{display:grid; grid-template-columns:1fr 1fr; gap:28px; margin-top:26px}
+  @media(max-width:640px){.cols{grid-template-columns:1fr}}
+  .block h4{font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--accent); font-weight:600; margin-bottom:12px; padding-bottom:8px; border-bottom:1px solid var(--line)}
+  .block ul{list-style:none}
+  .block li{font-size:14px; padding:6px 0 6px 20px; position:relative; color:var(--ink-soft)}
+  .block.mat li::before{content:""; position:absolute; left:6px; top:14px; width:5px; height:5px; border-radius:50%; background:var(--accent)}
+  .block.step{counter-reset:s}
+  .block.step li{counter-increment:s; padding-left:32px; padding-top:7px; min-height:30px}
+  .block.step li::before{content:counter(s); position:absolute; left:0; top:6px; width:21px; height:21px; background:var(--ink); color:#fff; border-radius:50%; font-size:11px; display:flex; align-items:center; justify-content:center; font-weight:600}
+
+  .btn-row{display:flex; gap:12px; margin-top:28px; flex-wrap:wrap}
+  .pin-btn,.yt-btn{display:inline-flex; align-items:center; gap:8px; padding:13px 22px; border-radius:var(--radius); font-family:inherit; font-size:14px; font-weight:500; cursor:pointer; text-decoration:none; transition:all .15s}
+  .pin-btn{background:var(--accent); color:#fff; border:1px solid var(--accent)}
+  .pin-btn:hover{opacity:.88}
+  .yt-btn{background:var(--card); color:var(--ink); border:1px solid var(--line)}
+  .yt-btn svg{color:#c0392b}
+  .yt-btn:hover{border-color:var(--ink)}
+  .modal-note{font-size:12px; color:var(--ink-faint); margin-top:16px; line-height:1.6}
+
+  footer{text-align:center; margin-top:66px; padding-top:28px; border-top:1px solid var(--line); font-size:12px; color:var(--ink-faint)}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Sewing Project Picker</div>
+    <h1>오늘 뭐 <em>만들까</em> ?</h1>
+    <p>난이도를 고르면 어울리는 작품과 실측 도안을 보여드려요. 도안엔 재단선·완성선·식서방향·시접까지 표기해, 패턴지에 옮겨 바로 재단할 수 있습니다.</p>
+  </header>
+
+  <div class="step-label">Step 1 — 난이도를 골라주세요</div>
+  <div class="tablist" role="tablist" aria-label="난이도 선택">
+    <button class="tab" role="tab" id="tab-1" aria-controls="panel-1" aria-selected="true">
+      <span class="lv">초급 <span class="dots">●○○</span></span>
+      <span class="desc">직선 박기 위주 · 1~2시간이면 완성</span>
+    </button>
+    <button class="tab" role="tab" id="tab-2" aria-controls="panel-2" aria-selected="false" tabindex="-1">
+      <span class="lv">중급 <span class="dots">●●○</span></span>
+      <span class="desc">안감·고무줄·곡선 재단이 들어가요</span>
+    </button>
+    <button class="tab" role="tab" id="tab-3" aria-controls="panel-3" aria-selected="false" tabindex="-1">
+      <span class="lv">고급 <span class="dots">●●●</span></span>
+      <span class="desc">패턴 제도 · 입는 옷에 도전</span>
+    </button>
+  </div>
+
+  <div class="panel" id="panel-1" role="tabpanel" aria-labelledby="tab-1"><div class="grid"></div></div>
+  <div class="panel" id="panel-2" role="tabpanel" aria-labelledby="tab-2" hidden><div class="grid"></div></div>
+  <div class="panel" id="panel-3" role="tabpanel" aria-labelledby="tab-3" hidden><div class="grid"></div></div>
+
+  <footer>도안 치수 단위는 cm · 축소 스케치이니 실제 크기로 패턴지에 옮겨 제도하세요 · 브라우저에서 바로 열리는 정적 페이지</footer>
+</div>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <h2 id="modal-title"></h2>
+        <div class="sub" id="modal-sub"></div>
+      </div>
+      <button class="close" id="closeBtn" aria-label="닫기">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="draw" id="modal-draw"></div>
+      <div class="sa-strip" id="modal-sa"></div>
+      <div class="legend">
+        <span><span class="ln"></span> 재단선 (자르는 선)</span>
+        <span><span class="ln dash"></span> 완성선 (바느질선)</span>
+        <span><span class="sw"></span> 식서방향 / 골선</span>
+        <span>▸ 너치(맞춤 표시)</span>
+      </div>
+      <div class="cols">
+        <div class="block mat"><h4>준비물</h4><ul id="modal-mat"></ul></div>
+        <div class="block step"><h4>만드는 순서</h4><ul id="modal-step"></ul></div>
+      </div>
+      <div class="btn-row">
+        <a class="pin-btn" id="pinBtn" target="_blank" rel="noopener">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.5 2 2 6.5 2 12c0 4.2 2.6 7.8 6.3 9.2-.1-.8-.2-2 0-2.9l1.2-5s-.3-.6-.3-1.5c0-1.4.8-2.4 1.8-2.4.9 0 1.3.6 1.3 1.4 0 .9-.5 2.2-.8 3.4-.2 1 .5 1.8 1.5 1.8 1.8 0 3.1-2.3 3.1-5 0-2.1-1.4-3.6-3.9-3.6-2.8 0-4.5 2.1-4.5 4.4 0 .8.2 1.4.6 1.8.2.2.2.3.1.5l-.2.9c-.1.3-.3.4-.5.2-1-.4-1.5-1.6-1.5-2.9 0-2.4 2-5.2 5.9-5.2 3.1 0 5.2 2.3 5.2 4.7 0 3.2-1.8 5.6-4.4 5.6-.9 0-1.7-.5-2-1l-.6 2.2c-.2.7-.6 1.5-1 2.1.8.2 1.6.4 2.5.4 5.5 0 10-4.5 10-10S17.5 2 12 2z"/></svg>
+          핀터레스트 영감
+        </a>
+        <a class="yt-btn" id="ytBtn" target="_blank" rel="noopener">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M23 7.1a3 3 0 0 0-2.1-2.1C19 4.5 12 4.5 12 4.5s-7 0-8.9.5A3 3 0 0 0 1 7.1 31 31 0 0 0 .5 12 31 31 0 0 0 1 16.9a3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.9 31 31 0 0 0-.5-4.9zM9.8 15.3V8.7l5.7 3.3-5.7 3.3z"/></svg>
+          유튜브 영상 보기
+        </a>
+      </div>
+      <div class="modal-note" id="modal-note"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   패턴 SVG 헬퍼 — 재봉 도안 표준 기호
+   재단선(실선) / 완성선(점선) / 식서방향 / 골선 / 너치 / 치수
+   ============================================================ */
+const CUT  = 'fill="#fefcf8" stroke="#2e2a25" stroke-width="1.9" stroke-linejoin="round"';
+const CUT0 = 'fill="none" stroke="#2e2a25" stroke-width="1.9" stroke-linejoin="round"';
+const STCH = 'fill="none" stroke="#2e2a25" stroke-width="1.1" stroke-dasharray="5 4" opacity=".65"';
+const ACC  = '#b06a4f';
+
+/* 시접이 포함된 사각 조각: 바깥=재단선(실선), 안쪽=완성선(점선). 간격이 곧 시접 */
+function piece(x,y,w,h,s){ s=s||8;
+  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" ${CUT} rx="2"/>`+
+         `<rect x="${x+s}" y="${y+s}" width="${w-2*s}" height="${h-2*s}" ${STCH}/>`;
+}
+/* 가로 치수선 */
+function dimH(x1,x2,y,label){
+  return `<g stroke="#a49a8c" stroke-width="1" fill="none">
+    <line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}"/>
+    <path d="M${x1} ${y} l6 -3.5 M${x1} ${y} l6 3.5 M${x2} ${y} l-6 -3.5 M${x2} ${y} l-6 3.5"/></g>
+    <text x="${(x1+x2)/2}" y="${y-5}" font-size="10.5" fill="#6b6258" text-anchor="middle">${label}</text>`;
+}
+/* 세로 치수선 */
+function dimV(y1,y2,x,label){
+  const m=(y1+y2)/2;
+  return `<g stroke="#a49a8c" stroke-width="1" fill="none">
+    <line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}"/>
+    <path d="M${x} ${y1} l-3.5 6 M${x} ${y1} l3.5 6 M${x} ${y2} l-3.5 -6 M${x} ${y2} l3.5 -6"/></g>
+    <text x="${x}" y="${m}" font-size="10.5" fill="#6b6258" text-anchor="middle" transform="rotate(-90 ${x} ${m})" dy="-5">${label}</text>`;
+}
+/* 식서방향 화살표 (세로) */
+function grain(x,y1,y2,label){
+  const m=(y1+y2)/2;
+  return `<g stroke="${ACC}" stroke-width="1.3" fill="none">
+    <line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}"/>
+    <path d="M${x} ${y1} l-3.5 7 M${x} ${y1} l3.5 7 M${x} ${y2} l-3.5 -7 M${x} ${y2} l3.5 -7"/></g>
+    <text x="${x}" y="${m}" font-size="8.5" fill="${ACC}" text-anchor="middle" transform="rotate(-90 ${x} ${m})" dy="-4">${label||'식서방향'}</text>`;
+}
+/* 골선 라벨 (반 접어 재단) — 세로 엣지 */
+function fold(x,y1,y2){
+  const m=(y1+y2)/2;
+  return `<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" stroke="${ACC}" stroke-width="1.3" stroke-dasharray="9 3 2 3"/>
+    <text x="${x-4}" y="${m}" font-size="9" fill="${ACC}" text-anchor="middle" transform="rotate(-90 ${x-4} ${m})">골선 · 반 접어 재단</text>`;
+}
+/* 너치 */
+function notch(x,y){ return `<path d="M${x-3.5} ${y} l3.5 7 l3.5 -7" fill="none" stroke="#2e2a25" stroke-width="1.1"/>`; }
+function label(x,y,t,anchor){ return `<text x="${x}" y="${y}" font-size="11" fill="#a49a8c" text-anchor="${anchor||'middle'}">${t}</text>`; }
+const VB='viewBox="0 0 420 300" xmlns="http://www.w3.org/2000/svg"';
+
+/* ============================================================
+   데이터
+   ============================================================ */
+const DATA = {
+  1:[
+    {
+      name:"지퍼 미니 파우치", time:"1시간", stars:"●○○", pin:"지퍼 파우치 만들기",
+      tags:["직선박기","지퍼 연습"],
+      sa:{in:true, label:"시접 1cm 포함", note:"바깥 실선(재단선)대로 자르면 시접 1cm가 포함돼 있어요. 안쪽 점선이 실제 바느질선(완성선)입니다. 완성 크기 약 18×12cm."},
+      svg:`<svg ${VB}>
+        ${piece(120,70,180,150)}
+        <line x1="128" y1="86" x2="292" y2="86" stroke="#2e2a25" stroke-width="1" stroke-dasharray="3 3"/>
+        ${label(210,82,'지퍼 다는 위치')}
+        ${grain(210,110,205)}
+        ${dimH(120,300,246,'20 cm (재단선)')}
+        ${dimV(70,220,108,'14 cm')}
+        ${label(210,270,'겉감 · 안감 각 2장')}
+      </svg>`,
+      mat:["겉감 20×14cm 2장, 안감 2장","20cm 지퍼 1개","다림질용 접착심지(선택)","실·시침핀"],
+      step:["겉감·안감으로 지퍼를 위아래 샌드위치처럼 감싸 박아요.","반대쪽도 같은 방식으로 지퍼에 연결해요.","지퍼를 반쯤 열어두고(뒤집을 구멍) 겉감끼리·안감끼리 마주 보게 접어요.","완성선(점선)을 따라 빙 둘러 박되 안감 밑에 5cm 창구멍을 남겨요.","창구멍으로 뒤집고 손바느질로 막으면 완성."]
+    },
+    {
+      name:"에코백 (기본 토트)", time:"1.5시간", stars:"●○○", pin:"에코백 만들기 도안",
+      tags:["직선박기","가방 입문"],
+      sa:{in:true, label:"시접 1.5cm 포함", note:"본체는 재단선(실선)에 시접 1.5cm 포함. 완성 약 35×40cm, 손잡이 완성 폭 3cm·길이 55cm."},
+      svg:`<svg ${VB}>
+        ${piece(130,80,150,170,9)}
+        ${grain(205,110,235)}
+        <rect x="158" y="46" width="13" height="46" fill="#faf6ee" stroke="#2e2a25" stroke-width="1.6" rx="6"/>
+        <rect x="239" y="46" width="13" height="46" fill="#faf6ee" stroke="#2e2a25" stroke-width="1.6" rx="6"/>
+        ${label(205,40,'손잡이끈 8×60cm 2장')}
+        ${dimH(130,280,268,'38 cm (재단선)')}
+        ${dimV(80,250,118,'43 cm')}
+        ${label(320,165,'본체 2장','start')}
+      </svg>`,
+      mat:["튼튼한 캔버스/광목 38×43cm 2장","손잡이용 8×60cm 2장","실, 시침핀"],
+      step:["손잡이끈은 반 접어 양끝을 박고 튜브로 뒤집어 다려요.","본체 윗변에 손잡이를 12cm 간격으로 시침해요.","본체 두 장을 겉끼리 마주 보게 겹쳐 옆·아랫변을 완성선대로 박아요.","입구는 1cm 두 번 접어 박아 마감해요.","바닥 모서리를 삼각으로 접어 박으면 물건이 잘 들어가는 폭이 생겨요."]
+    },
+    {
+      name:"봉투형 쿠션 커버", time:"1시간", stars:"●○○", pin:"봉투형 쿠션커버 만들기",
+      tags:["직선박기","지퍼 없음"],
+      sa:{in:true, label:"시접 1cm 포함", note:"45×45cm 쿠션 기준. 뒷판 두 장이 겹치는 봉투형이라 지퍼가 필요 없어요. 재단선에 시접 1cm 포함."},
+      svg:`<svg ${VB}>
+        ${piece(55,75,130,150,8)}
+        ${grain(120,100,200)}
+        ${label(120,245,'앞판 1장 · 47×47')}
+        <rect x="215" y="75" width="82" height="150" ${CUT} rx="2"/>
+        <rect x="223" y="83" width="66" height="134" ${STCH}/>
+        <rect x="278" y="75" width="82" height="150" ${CUT} rx="2"/>
+        <rect x="286" y="83" width="66" height="134" ${STCH}/>
+        ${label(288,245,'뒷판 2장 · 47×32 (겹침)')}
+      </svg>`,
+      mat:["앞판 47×47cm 1장","뒷판 47×32cm 2장","45×45cm 쿠션 속","실"],
+      step:["뒷판 두 장의 '겹치는 쪽' 한 변을 각각 두 번 접어 박아요.","앞판을 겉이 위로 오게 두고, 뒷판 두 장을 겉이 아래로 겹쳐 올려요.","네 변을 완성선대로 빙 둘러 박아요.","모서리를 살짝 잘라내고 뒤집으면 각이 예쁘게 나와요.","뒷판 틈으로 쿠션 속을 넣으면 완성."]
+    },
+    {
+      name:"손수건 · 냅킨", time:"40분", stars:"●○○", pin:"광목 냅킨 손수건 만들기",
+      tags:["직선박기","연습용"],
+      sa:{in:true, label:"밑단 1cm 두 번접기 포함", note:"완성 40×40cm. 네 변을 1cm씩 두 번 접는 분량이 포함돼 재단은 43×43cm. 미싱 입문 첫 작품으로 좋아요."},
+      svg:`<svg ${VB}>
+        <rect x="120" y="55" width="180" height="180" ${CUT} rx="2"/>
+        <rect x="132" y="67" width="156" height="156" ${STCH}/>
+        ${grain(210,80,210)}
+        ${label(210,150,'1cm 두 번 접어 마감')}
+        ${dimH(120,300,255,'43 cm (재단)')}
+        ${dimV(55,235,108,'43 cm')}
+      </svg>`,
+      mat:["린넨/광목 43×43cm 1장","실","다리미"],
+      step:["네 변을 1cm씩 두 번 접어 다려요.","모서리는 45도로 접어 넣으면(액자 모서리) 깔끔해요.","접은 안쪽 가장자리(완성선)를 따라 빙 둘러 박아요.","다림질로 마무리."]
+    }
+  ],
+  2:[
+    {
+      name:"허리 고무줄 스커트", time:"3시간", stars:"●●○", pin:"고무줄 스커트 만들기 도안",
+      tags:["고무줄 허리","골선 재단"],
+      sa:{in:true, label:"허리·밑단 접음분 포함", note:"한쪽 옆선을 골선으로 반 접어 재단해요. 폭 = (내 허리둘레×1.8)÷2, 길이 60cm(허리 접음 4cm·밑단 접음 3cm 포함). 트인 옆선엔 시접 1cm 추가."},
+      svg:`<svg ${VB}>
+        <rect x="95" y="60" width="230" height="180" ${CUT}/>
+        <line x1="95" y1="88" x2="325" y2="88" stroke="#2e2a25" stroke-width="1.1" stroke-dasharray="5 4" opacity=".65"/>
+        ${label(210,80,'← 고무줄 터널 (3cm 접기)')}
+        <line x1="95" y1="222" x2="325" y2="222" stroke="#2e2a25" stroke-width="1.1" stroke-dasharray="5 4" opacity=".65"/>
+        ${label(210,236,'밑단 접어박기')}
+        ${fold(95,60,240)}
+        ${grain(300,110,215)}
+        ${dimH(95,325,258,'허리둘레 × 1.8 ÷ 2')}
+        ${dimV(60,240,80,'60 cm')}
+      </svg>`,
+      mat:["부드러운 면/린넨 1장(골선 재단)","2.5cm 폭 고무줄 (내 허리 -2cm)","실, 옷핀"],
+      step:["천을 골선에서 반 접어 재단하고, 옆선(짧은 변)을 겉끼리 마주 보게 박아 원통을 만들어요.","윗단을 1cm 접고 다시 3cm 접어 고무줄 터널을 박되 2cm 구멍을 남겨요.","옷핀에 고무줄을 끼워 터널을 통과시키고 양끝을 겹쳐 박아요.","고무줄 넣던 구멍을 막아요.","밑단을 1cm 두 번 접어 박으면 완성."]
+    },
+    {
+      name:"반다나 목걸이 앞치마", time:"2.5시간", stars:"●●○", pin:"린넨 앞치마 만들기 패턴",
+      tags:["곡선 재단","끈 마감"],
+      sa:{in:false, label:"완성선 기준 · 시접 별도", note:"이 도안은 완성선(실선) 기준이에요. 재단할 때 옆·아래는 시접 1.5cm, 위·곡선은 1cm를 더해서 자르세요. 가슴 위 곡선이 관건입니다."},
+      svg:`<svg ${VB}>
+        <path d="M155 55 L255 55 L255 92 Q325 102 325 155 L325 250 L85 250 L85 155 Q85 102 155 92 Z" ${CUT0}/>
+        ${grain(205,120,240)}
+        ${notch(85,155)} ${notch(325,155)}
+        <rect x="180" y="35" width="50" height="12" fill="#faf6ee" stroke="#2e2a25" stroke-width="1.5" rx="6"/>
+        ${label(205,30,'목끈 55cm')}
+        <line x1="85" y1="160" x2="48" y2="160" stroke="#2e2a25" stroke-width="1.5"/>
+        <line x1="325" y1="160" x2="362" y2="160" stroke="#2e2a25" stroke-width="1.5"/>
+        ${label(46,153,'허리끈','end')}
+        ${label(205,190,'본체 1장')}
+      </svg>`,
+      mat:["린넨/캔버스 70×85cm 1장","끈용 천(목끈 55cm, 허리끈 좌우 80cm)","실"],
+      step:["완성선에 시접을 더해 본체를 재단해요(가슴 위 곡선이 핵심).","가슴 위 곡선과 아래 옆선을 1cm 두 번 접어 박아요.","위·아래 가장자리도 접어 마감해요.","끈을 튜브로 만들어 뒤집고, 목끈은 위에·허리끈은 옆 너치 위치에 튼튼히 박아요."]
+    },
+    {
+      name:"안감 있는 카드지갑", time:"2시간", stars:"●●○", pin:"천 카드지갑 만들기 도안",
+      tags:["작은 곡선","깔끔 마감"],
+      sa:{in:true, label:"시접 0.7cm 포함", note:"작은 소품이라 시접 0.7cm로 재단선에 포함했어요. 완성 약 11×8cm. 정교한 박음질 연습에 좋아요."},
+      svg:`<svg ${VB}>
+        <rect x="115" y="70" width="190" height="120" ${CUT} rx="8"/>
+        <rect x="122" y="77" width="176" height="106" ${STCH} rx="6"/>
+        <line x1="115" y1="130" x2="305" y2="130" stroke="${ACC}" stroke-width="1.2" stroke-dasharray="9 3 2 3"/>
+        ${label(210,124,'반 접는 선')}
+        <rect x="135" y="140" width="150" height="40" ${STCH} rx="3"/>
+        ${label(210,165,'카드 포켓')}
+        ${grain(300,80,180)}
+        ${dimH(115,305,208,'13 cm')}
+        ${dimV(70,190,100,'9 cm')}
+      </svg>`,
+      mat:["겉감 13×13cm","안감 13×13cm","포켓용 천 13×9cm","접착심지","스냅단추 1쌍"],
+      step:["포켓 천을 반 접어 겉감 위에 얹어 고정해요.","겉감·안감을 겉끼리 마주 대고 창구멍을 남기고 완성선대로 박아요.","모서리를 정리하고 뒤집어 다려요.","반으로 접어 형태를 잡고 스냅단추를 달아요."]
+    },
+    {
+      name:"도구 정리 롤 파우치", time:"3시간", stars:"●●○", pin:"툴 롤 파우치 만들기",
+      tags:["칸 나누기","여러 겹"],
+      sa:{in:true, label:"시접 1cm 포함", note:"펜·붓·재봉도구 정리용. 포켓 세로선을 도구 폭에 맞춰 박아 칸을 나눠요. 재단선에 시접 1cm 포함."},
+      svg:`<svg ${VB}>
+        ${piece(70,70,280,150,8)}
+        <rect x="70" y="148" width="280" height="72" fill="none" stroke="${ACC}" stroke-width="1.2" stroke-dasharray="5 4"/>
+        <g stroke="${ACC}" stroke-width="1.1" stroke-dasharray="4 3">
+          <line x1="115" y1="148" x2="115" y2="220"/><line x1="160" y1="148" x2="160" y2="220"/>
+          <line x1="205" y1="148" x2="205" y2="220"/><line x1="250" y1="148" x2="250" y2="220"/><line x1="300" y1="148" x2="300" y2="220"/>
+        </g>
+        ${label(210,120,'덮개')}
+        ${label(210,245,'포켓 세로선마다 박아 칸 나누기')}
+        ${dimH(70,350,265,'30 cm')}
+      </svg>`,
+      mat:["겉감 30×35cm","안감 30×35cm","포켓 천 30×18cm","묶는 끈 40cm","접착심지"],
+      step:["포켓 천을 안감 아래쪽에 얹어 고정해요.","도구 폭에 맞춰 세로선을 박아 칸으로 나눠요.","묶는 끈을 옆에 끼워두고 겉감·안감을 마주 대고 박아요.","창구멍으로 뒤집고 다린 뒤 가장자리를 한 번 더 박아 마무리."]
+    }
+  ],
+  3:[
+    {
+      name:"기본 셔츠 (남녀공용)", time:"1~2일", stars:"●●●", pin:"기본 셔츠 패턴 제도",
+      tags:["패턴 제도","칼라·소매"],
+      sa:{in:false, label:"완성선 기준 · 시접 별도", note:"앞판·뒤판·소매·칼라·커프스로 구성. 완성선(실선) 기준이라 어깨·옆선 1.5cm, 진동·목둘레 1cm 시접을 더해 재단하세요. 뒤판·칼라는 골선 재단."},
+      svg:`<svg ${VB}>
+        <path d="M58 72 L138 72 L138 92 L120 102 L120 205 L58 205 L58 102 L44 96 Z" ${CUT0}/>
+        ${grain(88,110,195)} ${label(90,225,'앞판 2장')}
+        <path d="M160 72 L232 72 L232 100 L217 96 Q196 84 175 96 L160 100 L160 205 L232 205 L232 100" ${CUT0}/>
+        ${fold(160,72,205)} ${label(200,225,'뒤판(골선)')}
+        <path d="M255 82 Q297 70 339 82 L330 195 L272 195 Z" ${CUT0}/>
+        ${notch(297,74)} ${grain(297,100,180)} ${label(300,215,'소매 2장','middle')}
+        <rect x="55" y="238" width="86" height="18" ${CUT0} rx="3"/> ${label(98,251,'칼라(골선)')}
+        <rect x="270" y="238" width="66" height="18" ${CUT0} rx="3"/> ${label(303,251,'커프스 2장')}
+      </svg>`,
+      mat:["셔츠용 면/옥스퍼드 약 2m","접착심지(칼라·커프스·앞단)","단추 8~10개","실"],
+      step:["내 치수로 각 조각을 제도하고 시접을 더해 재단해요(뒤판·칼라는 골선).","어깨선을 박고 칼라를 몸판에 달아요.","소매를 진동 곡선에 맞춰 이즈(오그림)하며 달아요(너치 맞춤).","옆선과 소매 아래를 한 번에 박아요.","커프스·앞단을 정리하고 단춧구멍을 뚫어 단추를 달면 완성."]
+    },
+    {
+      name:"A라인 원피스", time:"1~2일", stars:"●●●", pin:"A라인 원피스 패턴",
+      tags:["다트","곡선 재단"],
+      sa:{in:false, label:"완성선 기준 · 시접 별도", note:"가슴 다트로 몸에 맞추고 아래로 A자로 퍼지는 실루엣. 완성선 기준이라 옆선 1.5cm·목둘레/진동 1cm를 더해 재단. 앞판은 골선, 뒤판은 지퍼선(시접 2cm)."},
+      svg:`<svg ${VB}>
+        <path d="M100 60 L100 250 L205 250 L180 130 Q172 108 168 82 L160 60 Z" ${CUT0}/>
+        <line x1="140" y1="92" x2="128" y2="132" stroke="#2e2a25" stroke-width="1" stroke-dasharray="4 3"/>
+        <line x1="140" y1="92" x2="150" y2="132" stroke="#2e2a25" stroke-width="1" stroke-dasharray="4 3"/>
+        ${label(140,150,'가슴 다트')}
+        ${fold(100,60,250)} ${label(140,205,'앞판(골선)')}
+        <path d="M245 60 L253 82 Q257 108 265 130 L295 250 L340 250 L340 60 Z" ${CUT0}/>
+        <line x1="340" y1="60" x2="340" y2="250" stroke="${ACC}" stroke-width="1.4"/>
+        ${label(332,155,'지퍼선','end')} ${label(295,205,'뒤판')}
+        ${notch(258,95)}
+      </svg>`,
+      mat:["드레이프 좋은 면/린넨/레이온 약 2m","안단용 천","콘실 지퍼 1개","접착심지","실"],
+      step:["완성선에 시접을 더해 앞·뒤판을 재단해요(다트 위치 표시 필수, 앞판 골선).","가슴 다트를 박아 입체감을 만들어요.","뒤 중심에 콘실 지퍼를 달아요.","어깨선·옆선을 박아요.","목둘레·진동을 안단으로 감싸고 밑단을 접어 박아요."]
+    },
+    {
+      name:"패치워크 무릎담요", time:"1~2일", stars:"●●●", pin:"패치워크 퀼트 담요 만들기",
+      tags:["퀼트","조각잇기"],
+      sa:{in:true, label:"시접 0.7cm 포함 (퀼트 표준)", note:"퀼트는 시접 0.7cm(¼인치)가 표준이에요. 재단 12.5cm 정사각 → 완성 11.1cm. 조각을 이어 붙이고 3겹을 누비는 퀼팅이 핵심."},
+      svg:`<svg ${VB}>
+        <g ${CUT0}>
+          <rect x="95" y="65" width="52" height="52"/><rect x="147" y="65" width="52" height="52"/><rect x="199" y="65" width="52" height="52"/><rect x="251" y="65" width="52" height="52"/>
+          <rect x="95" y="117" width="52" height="52"/><rect x="147" y="117" width="52" height="52"/><rect x="199" y="117" width="52" height="52"/><rect x="251" y="117" width="52" height="52"/>
+          <rect x="95" y="169" width="52" height="52"/><rect x="147" y="169" width="52" height="52"/><rect x="199" y="169" width="52" height="52"/><rect x="251" y="169" width="52" height="52"/>
+        </g>
+        <rect x="303" y="65" width="52" height="52" ${CUT}/>
+        <rect x="309" y="71" width="40" height="40" ${STCH}/>
+        ${label(329,130,'시접 0.7')}
+        ${dimH(95,147,240,'12.5')}
+      </svg>`,
+      mat:["여러 무늬 면 조각(12.5cm 정사각 다수)","안감 천 1장","퀼트 솜(배팅)","바이어스 테이프","실"],
+      step:["정사각 조각들을 가로 줄로 이어 박아요(시접 0.7cm 일정하게).","줄들을 위아래로 이어 하나의 탑(top)을 만들어요.","안감-솜-탑을 3겹으로 겹쳐 시침해요.","조각 이음선을 따라 누벼(퀼팅) 3겹을 고정해요.","가장자리를 바이어스 테이프로 감싸 마감."]
+    },
+    {
+      name:"안감·주머니 완비 토트백", time:"1일", stars:"●●●", pin:"안감 있는 토트백 만들기 도안",
+      tags:["안감","내부 포켓","바닥 옆폭"],
+      sa:{in:true, label:"시접 1cm 포함", note:"겉감·안감·내부 포켓·바닥 옆폭(마치)까지 갖춘 구조형 가방. 재단선에 시접 1cm 포함. 바닥 모서리의 사각(너치)을 잘라내 옆폭을 만들어요."},
+      svg:`<svg ${VB}>
+        <path d="M95 80 L245 80 L245 215 L220 215 L220 240 L120 240 L120 215 L95 215 Z" ${CUT0}/>
+        <path d="M120 215 L120 240 L220 240 L220 215" fill="#faf6ee" stroke="#2e2a25" stroke-width="1" stroke-dasharray="4 3"/>
+        ${label(170,232,'바닥 옆폭 잘라내기')}
+        <rect x="124" y="60" width="12" height="42" fill="#faf6ee" stroke="#2e2a25" stroke-width="1.5" rx="6"/>
+        <rect x="204" y="60" width="12" height="42" fill="#faf6ee" stroke="#2e2a25" stroke-width="1.5" rx="6"/>
+        ${grain(170,110,190)} ${label(170,150,'겉·안감 각 2장')}
+        <rect x="275" y="105" width="90" height="66" ${STCH} rx="3"/>
+        ${label(320,142,'안쪽 포켓')}
+      </svg>`,
+      mat:["겉감(두꺼운 캔버스) 약 60cm","안감 약 60cm","접착심지·접착솜","자석단추","손잡이 가죽/천"],
+      step:["겉감에 접착심지를 붙여 형태를 잡아요.","안감에 내부 포켓을 먼저 달아요.","겉감끼리·안감끼리 박고, 바닥 모서리 사각을 잘라 옆폭을 박아요.","겉감(뒤집은 상태) 안에 안감을 넣고 입구에 손잡이를 끼워 박아요.","안감 창구멍으로 뒤집고 입구를 한 바퀴 상침해 마무리."]
+    }
+  ]
+};
+
+/* 작품명 → 유튜브 검색어 (한국어 튜토리얼 우선) */
+const YT = {
+  "지퍼 미니 파우치":"지퍼 파우치 만들기 미싱 초보",
+  "에코백 (기본 토트)":"에코백 만들기 미싱 초보",
+  "봉투형 쿠션 커버":"봉투형 쿠션커버 만들기",
+  "손수건 · 냅킨":"린넨 냅킨 손수건 만들기 미싱",
+  "허리 고무줄 스커트":"고무줄 스커트 만들기 초보 미싱",
+  "반다나 목걸이 앞치마":"린넨 앞치마 만들기 미싱",
+  "안감 있는 카드지갑":"천 카드지갑 만들기 미싱",
+  "도구 정리 롤 파우치":"툴 롤 파우치 만들기 미싱",
+  "기본 셔츠 (남녀공용)":"기본 셔츠 만들기 미싱 패턴",
+  "A라인 원피스":"A라인 원피스 만들기 초보 패턴",
+  "패치워크 무릎담요":"패치워크 퀼트 담요 만들기",
+  "안감·주머니 완비 토트백":"안감 토트백 만들기 미싱"
+};
+
+/* ============================================================
+   렌더링
+   ============================================================ */
+function renderCards(){
+  for(const lv of [1,2,3]){
+    const grid = document.querySelector(`#panel-${lv} .grid`);
+    grid.innerHTML = DATA[lv].map((p,i)=>`
+      <article class="card" data-lv="${lv}" data-i="${i}" tabindex="0">
+        <div class="thumb">${p.svg}</div>
+        <div class="body">
+          <h3>${p.name}</h3>
+          <div class="meta"><span class="dots">${p.stars}</span><span>⏱ ${p.time}</span></div>
+          <span class="sa ${p.sa.in?'in':'out'}">${p.sa.in?'✓ ':''}${p.sa.label}</span>
+          <div class="tagrow">${p.tags.map(t=>`<span class="tag">${t}</span>`).join("")}</div>
+        </div>
+      </article>`).join("");
+  }
+}
+
+const tabs = [...document.querySelectorAll('[role="tab"]')];
+tabs.forEach((tab,idx)=>{
+  tab.addEventListener('click',()=>selectTab(idx));
+  tab.addEventListener('keydown',e=>{
+    let n=null;
+    if(e.key==='ArrowRight') n=(idx+1)%tabs.length;
+    if(e.key==='ArrowLeft') n=(idx-1+tabs.length)%tabs.length;
+    if(n!==null){ e.preventDefault(); selectTab(n); tabs[n].focus(); }
+  });
+});
+function selectTab(idx){
+  tabs.forEach((t,i)=>{
+    const on=i===idx;
+    t.setAttribute('aria-selected',on); t.tabIndex=on?0:-1;
+    document.getElementById(`panel-${i+1}`).hidden=!on;
+  });
+}
+
+const overlay=document.getElementById('overlay');
+function openModal(lv,i){
+  const p=DATA[lv][i];
+  document.getElementById('modal-title').textContent=p.name;
+  document.getElementById('modal-sub').textContent=`난이도 ${p.stars} · 예상 소요 ${p.time}`;
+  document.getElementById('modal-draw').innerHTML=p.svg;
+  document.getElementById('modal-sa').innerHTML=`<b>${p.sa.in?'✓ '+p.sa.label:p.sa.label}</b> · ${p.sa.note}`;
+  document.getElementById('modal-mat').innerHTML=p.mat.map(m=>`<li>${m}</li>`).join("");
+  document.getElementById('modal-step').innerHTML=p.step.map(s=>`<li>${s}</li>`).join("");
+  document.getElementById('modal-note').textContent="※ 도안은 축소 스케치예요. 위 치수를 실제 크기로 패턴지에 옮겨 제도하세요.";
+  document.getElementById('pinBtn').href="https://www.pinterest.com/search/pins/?q="+encodeURIComponent(p.pin);
+  document.getElementById('ytBtn').href="https://www.youtube.com/results?search_query="+encodeURIComponent(YT[p.name]||p.name+" 만들기 미싱");
+  overlay.classList.add('open');
+  document.getElementById('closeBtn').focus();
+}
+function closeModal(){ overlay.classList.remove('open'); }
+document.getElementById('closeBtn').addEventListener('click',closeModal);
+overlay.addEventListener('click',e=>{ if(e.target===overlay) closeModal(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeModal(); });
+document.addEventListener('click',e=>{ const c=e.target.closest('.card'); if(c) openModal(+c.dataset.lv,+c.dataset.i); });
+document.addEventListener('keydown',e=>{ const c=e.target.closest?.('.card'); if(c&&(e.key==='Enter'||e.key===' ')){ e.preventDefault(); openModal(+c.dataset.lv,+c.dataset.i); } });
+
+renderCards();
+</script>
